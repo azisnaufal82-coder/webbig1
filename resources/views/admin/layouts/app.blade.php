@@ -76,7 +76,8 @@
         <main :class="sidebarOpen ? 'md:pl-64' : 'md:pl-20'" class="sidebar-transition flex-1">
             
             {{-- TOPBAR --}}
-            <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-40">
+            <header class="bg-white/80 backdrop-blur-md border-b sticky 
+            top-0 z-40">
                 <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
                     <div>
                         <div class="font-bold text-slate-900 tracking-tight">{{ $title ?? 'Dashboard' }}</div>
