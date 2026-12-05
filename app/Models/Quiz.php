@@ -8,18 +8,28 @@ class Quiz extends Model
 {
     protected $table = 'quizzes';
 
+    public const OPSI = ['a', 'b', 'c', 'd'];
+
     protected $fillable = [
         'user_id',
         'materi_id',
         'kategori',
         'pertanyaan',
-        'a','b','c','d',
+        'a', 'b', 'c', 'd',
         'jawaban',
         'pembahasan',
         'is_active',
     ];
 
-    // Relasi Many-to-One
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
+    public function scopeAktif($query)
+    {
+        return $query->where('is_active', true);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

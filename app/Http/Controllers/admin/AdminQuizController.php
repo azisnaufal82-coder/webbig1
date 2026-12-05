@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Materi;
 use App\Models\Quiz;
 use Illuminate\Http\Request;
 
@@ -12,98 +13,93 @@ class AdminQuizController extends Controller
     {
         $q = trim((string) $request->query('q', ''));
         $kategori = trim((string) $request->query('kategori', ''));
-        $status = $request->query('status', '');
+        $status = (string) $request->query('status', '');
 
-        $query = Quiz::query();
+        $items = Quiz::query()
+            ->with('materi:id,judul')
+            ->when($q !== '', fn ($w) => $w->where('pertanyaan', 'like', "%{$q}%"))
+            ->when($kategori !== '', fn ($w) => $w->where('kategori', $kategori))
+            ->when($status === 'active', fn ($w) => $w->where('is_active', true))
+            ->when($status === 'inactive', fn ($w) => $w->where('is_active', false))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
-        // Filter pencarian pertanyaan
-        if ($q !== '') {
-            $query->where('pertanyaan', 'like', "%{$q}%");
-        }
+        $daftarKategori = Quiz::query()->distinct()->orderBy('kategori')->pluck('kategori');
 
-        // Filter kategori
-        if ($kategori !== '') {
-            $query->where('kategori', $kategori);
-        }
-
-        // Filter status aktif/nonaktif
-        if ($status === 'active') {
-            $query->where('is_active', true);
-        } elseif ($status === 'inactive') {
-            $query->where('is_active', false);
-        }
-
-        $items = $query->latest()->paginate(10)->withQueryString();
-
-        return view('admin.quiz.index', compact('items', 'q', 'kategori', 'status'));
+        return view('admin.quiz.index', compact('items', 'q', 'kategori', 'status', 'daftarKategori'));
     }
 
     public function create()
     {
-        return view('admin.quiz.create');
+        return view('admin.quiz.create', $this->dataForm());
     }
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'kategori'   => 'required|string|max:100',
-            'pertanyaan' => 'required|string',
-            'a'          => 'required|string',
-            'b'          => 'required|string',
-            'c'          => 'required|string',
-            'd'          => 'required|string',
-            'jawaban'    => 'required|in:a,b,c,d',
-            'pembahasan' => 'nullable|string',
-        ]);
-
-        $data['is_active'] = $request->boolean('is_active');
+        $data = $this->validasi($request);
+        $data['user_id'] = $request->user()->id;
 
         Quiz::create($data);
 
-        return redirect()
-            ->route('admin.quiz.index')
-            ->with('success', 'Quiz berhasil ditambahkan.');
+        return redirect()->route('admin.quiz.index')->with('success', 'Soal berhasil ditambahkan.');
     }
 
     public function edit(Quiz $quiz)
     {
-        return view('admin.quiz.edit', compact('quiz'));
+        return view('admin.quiz.edit', ['quiz' => $quiz] + $this->dataForm());
     }
 
     public function update(Request $request, Quiz $quiz)
     {
-        $data = $request->validate([
-            'kategori'   => 'required|string|max:100',
-            'pertanyaan' => 'required|string',
-            'a'          => 'required|string',
-            'b'          => 'required|string',
-            'c'          => 'required|string',
-            'd'          => 'required|string',
-            'jawaban'    => 'required|in:a,b,c,d',
-            'pembahasan' => 'nullable|string',
-        ]);
+        $quiz->update($this->validasi($request));
 
-        $data['is_active'] = $request->boolean('is_active');
-
-        $quiz->update($data);
-
-        return redirect()
-            ->route('admin.quiz.index')
-            ->with('success', 'Quiz berhasil diupdate.');
+        return redirect()->route('admin.quiz.index')->with('success', 'Soal berhasil diperbarui.');
     }
 
     public function toggle(Quiz $quiz)
     {
-        $quiz->is_active = !$quiz->is_active;
-        $quiz->save();
+        $quiz->update(['is_active' => ! $quiz->is_active]);
 
-        return back()->with('success', 'Status quiz berhasil diubah.');
+        return back()->with('success', $quiz->is_active ? 'Soal diaktifkan.' : 'Soal dinonaktifkan (tidak muncul di kuis).');
     }
 
     public function destroy(Quiz $quiz)
     {
         $quiz->delete();
 
-        return back()->with('success', 'Quiz berhasil dihapus.');
+        return back()->with('success', 'Soal berhasil dihapus.');
+    }
+
+    private function dataForm(): array
+    {
+        return [
+            'materis' => Materi::terurut()->get(['id', 'judul']),
+            'daftarKategori' => Quiz::query()->distinct()->orderBy('kategori')->pluck('kategori'),
+        ];
+    }
+
+    private function validasi(Request $request): array
+    {
+        $data = $request->validate([
+            'materi_id' => ['nullable', 'exists:materis,id'],
+            'kategori' => ['required', 'string', 'max:100'],
+            'pertanyaan' => ['required', 'string', 'max:1000'],
+            'a' => ['required', 'string', 'max:255'],
+            'b' => ['required', 'string', 'max:255'],
+            'c' => ['required', 'string', 'max:255'],
+            'd' => ['required', 'string', 'max:255'],
+            'jawaban' => ['required', 'in:a,b,c,d'],
+            'pembahasan' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $opsi = array_map(fn ($o) => mb_strtolower(trim($data[$o])), Quiz::OPSI);
+        if (count(array_unique($opsi)) < 4) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['a' => 'Keempat pilihan jawaban harus berbeda.']);
+        }
+
+        $data['is_active'] = $request->boolean('is_active');
+
+        return $data;
     }
 }

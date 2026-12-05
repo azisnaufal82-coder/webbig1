@@ -46,6 +46,14 @@
                        class="w-full border border-slate-200 bg-slate-50/50 px-5 py-3.5 rounded-xl text-sm text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 transition-all @error('name') border-red-500 ring-red-500/10 @enderror">
             </div>
 
+            {{-- Username (opsional) --}}
+            <div>
+                <label for="username" class="block text-sm font-bold text-slate-700 mb-2 ml-1">Username <span class="font-medium text-slate-400">— opsional</span></label>
+                <input id="username" name="username" type="text" placeholder="contoh: budi_santoso" value="{{ old('username') }}" autocomplete="username" maxlength="30"
+                       class="w-full border border-slate-200 bg-slate-50/50 px-5 py-3.5 rounded-xl text-sm text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 transition-all @error('username') border-red-500 ring-red-500/10 @enderror">
+                <p class="text-xs text-slate-400 mt-1.5 ml-1">Bisa dipakai untuk masuk. Kosongkan untuk dibuatkan otomatis dari email.</p>
+            </div>
+
             {{-- Email --}}
             <div>
                 <label for="email" class="block text-sm font-bold text-slate-700 mb-2 ml-1">Alamat Email</label>
@@ -56,7 +64,7 @@
             {{-- Password --}}
             <div>
                 <label for="password" class="block text-sm font-bold text-slate-700 mb-2 ml-1">Password Baru</label>
-                <input id="password" type="password" name="password" placeholder="Minimal 8 karakter" required
+                <input id="password" type="password" name="password" placeholder="Minimal 8 karakter, huruf & angka" required autocomplete="new-password"
                        class="w-full border border-slate-200 bg-slate-50/50 px-5 py-3.5 rounded-xl text-sm text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 transition-all @error('password') border-red-500 ring-red-500/10 @enderror">
             </div>
 

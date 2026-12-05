@@ -23,7 +23,7 @@
         @if($errors->any())
             <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm flex items-center gap-3 animate-pulse font-bold">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span>Email atau Password salah.</span>
+                <span>{{ $errors->first() }}</span>
             </div>
         @endif
 
@@ -33,8 +33,8 @@
 
             {{-- Input Login (Email) --}}
             <div>
-                <label for="login" class="block text-sm font-bold text-slate-700 mb-2 ml-1">Email</label>
-                <input id="login" name="login" type="text" placeholder="Masukkan email Anda..." value="{{ old('login') }}" required autofocus
+                <label for="login" class="block text-sm font-bold text-slate-700 mb-2 ml-1">Username atau Email</label>
+                <input id="login" name="login" type="text" placeholder="username atau nama@email.com" autocomplete="username" value="{{ old('login') }}" required autofocus
                        class="w-full border border-slate-200 bg-slate-50/50 px-5 py-3.5 rounded-xl text-sm text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 transition-all">
             </div>
 
@@ -43,9 +43,13 @@
                 <div class="flex justify-between items-center mb-2 ml-1">
                     <label for="password" class="block text-sm font-bold text-slate-700">Password</label>
                 </div>
-                <input id="password" type="password" name="password" placeholder="••••••••" required
+                <input id="password" type="password" name="password" placeholder="••••••••" required autocomplete="current-password"
                        class="w-full border border-slate-200 bg-slate-50/50 px-5 py-3.5 rounded-xl text-sm text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 transition-all">
             </div>
+
+            <label class="flex items-center gap-2 text-sm text-slate-600 ml-1">
+                <input type="checkbox" name="remember" value="1" class="rounded border-slate-300"> Ingat saya
+            </label>
 
             {{-- Tombol Login --}}
             <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg px-5 py-4 rounded-xl shadow-xl shadow-blue-600/30 transition-all hover:-translate-y-1 hover:shadow-blue-700/40 mt-6 active:scale-[0.98]">
