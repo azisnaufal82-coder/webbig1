@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('materis', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('judul');
             $table->string('kategori');
             $table->text('ringkasan');

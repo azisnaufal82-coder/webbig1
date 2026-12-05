@@ -9,8 +9,10 @@ class QuizSeeder extends Seeder
 {
     public function run(): void
     {
-        // Kosongkan dulu agar tidak dobel
+        // Disable foreign key checks for truncate
+        \DB::statement('SET FOREIGN_KEY_CHECKS=0');
         Quiz::truncate();
+        \DB::statement('SET FOREIGN_KEY_CHECKS=1');
 
         $data = [
             [
@@ -290,7 +292,18 @@ class QuizSeeder extends Seeder
             ],
         ];
 
+        // Get admin user and first materi
+        $adminUser = \DB::table('users')->first();
+        $firstMateri = \DB::table('materis')->first();
+
         foreach ($data as $row) {
+            // Add user_id and materi_id
+            if ($adminUser) {
+                $row['user_id'] = $adminUser->id;
+            }
+            if ($firstMateri) {
+                $row['materi_id'] = $firstMateri->id;
+            }
             Quiz::create($row);
         }
     }

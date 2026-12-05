@@ -9,6 +9,7 @@ class Feedback extends Model
     protected $table = 'feedback';
 
     protected $fillable = [
+        'user_id',
         'nama',
         'email',
         'subjek',
@@ -16,4 +17,10 @@ class Feedback extends Model
         'rating',
         'tipe',
     ];
+
+    // Relasi Many-to-One
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

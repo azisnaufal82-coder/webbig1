@@ -9,7 +9,10 @@ class MateriSeeder extends Seeder
 {
     public function run()
     {
+        // Disable foreign key checks for truncate
+        DB::statement('SET FOREIGN_KEY_CHECKS=0');
         DB::table('materis')->truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1');
 
         $data = [
             [
@@ -172,6 +175,14 @@ class MateriSeeder extends Seeder
                 'updated_at' => now(),
             ]
         ];
+
+        // Add user_id (admin user) to each record
+        $adminUser = DB::table('users')->first();
+        if ($adminUser) {
+            foreach ($data as &$materi) {
+                $materi['user_id'] = $adminUser->id;
+            }
+        }
 
         DB::table('materis')->insert($data);
     }

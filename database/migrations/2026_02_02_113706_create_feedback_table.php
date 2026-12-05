@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('feedback', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->nullable()->constrained()->onDelete('set null');
             $table->string('nama');
             $table->string('email')->nullable();
             $table->string('subjek')->nullable();
