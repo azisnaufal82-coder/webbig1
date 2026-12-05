@@ -9,6 +9,12 @@
             <h2 class="text-2xl font-black text-slate-900 tracking-tight">Daftar Feedback</h2>
             <p class="text-sm text-slate-500 mt-1">Kelola saran, kritik, dan pertanyaan dari pengguna.</p>
         </div>
+        <div class="flex flex-wrap gap-2 text-sm font-semibold">
+            @foreach(['' => 'Semua', 'Saran' => 'Saran', 'Kritik' => 'Kritik', 'Pertanyaan' => 'Pertanyaan', 'Bug' => 'Kendala'] as $v => $l)
+                <a href="{{ route('admin.feedback.index', $v ? ['tipe' => $v] : []) }}"
+                   class="px-3 py-1.5 rounded-lg {{ $tipe === $v ? 'bg-blue-600 text-white' : 'bg-white border text-slate-600 hover:bg-slate-50' }}">{{ $l }}</a>
+            @endforeach
+        </div>
     </div>
 
     {{-- KOTAK TABEL --}}
@@ -41,7 +47,7 @@
                         {{-- Nama & Email --}}
                         <td class="px-6 py-4 align-top">
                             <div class="font-bold text-slate-900 text-sm">{{ $item->nama }}</div>
-                            <div class="text-xs text-slate-500 mt-0.5">{{ $item->email }}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">{{ $item->email ?: 'tanpa email' }}@if($item->user) • <span class="text-blue-600">{{ '@' . $item->user->username }}</span>@endif</div>
                         </td>
 
                         {{-- Subjek --}}

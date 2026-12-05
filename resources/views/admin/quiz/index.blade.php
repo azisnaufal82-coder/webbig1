@@ -13,12 +13,7 @@
   </a>
 </div>
 
-@php
-  $kategoriOptions = \App\Models\Quiz::select('kategori')
-      ->distinct()
-      ->orderBy('kategori')
-      ->pluck('kategori');
-@endphp
+@php $kategoriOptions = $daftarKategori; @endphp
 
 <form method="GET" action="{{ route('admin.quiz.index') }}"
       class="bg-white border rounded-2xl shadow-sm p-4 mb-4">
@@ -100,10 +95,11 @@
 
             <td class="px-4 py-3 font-medium">
               {{ \Illuminate\Support\Str::limit($item->pertanyaan, 80) }}
+                            @if($item->materi)<div class="text-xs text-blue-600 mt-0.5">Materi: {{ $item->materi->judul }}</div>@endif
             </td>
 
             <td class="px-4 py-3 text-center font-bold uppercase">
-              {{ $item->jawaban }}
+              {{ strtoupper($item->jawaban) }}
             </td>
 
             {{-- Status Toggle --}}

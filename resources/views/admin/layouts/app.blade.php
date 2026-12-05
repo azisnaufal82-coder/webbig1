@@ -3,11 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'Admin - GeoEdu BIG' }}</title>
+    <title>{{ $title ?? 'Dashboard' }} · Admin GeoEdu BIG</title>
+    <link rel="icon" href="{{ asset('image/big.jpg') }}">
 
     @vite(['resources/css/app.css','resources/js/app.js'])
     {{-- Alpine.js wajib untuk fungsi buka-tutup --}}
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.14.8/dist/cdn.min.js"></script>
     
     <style>
         [x-cloak] { display: none !important; }
@@ -51,14 +52,20 @@
                     <span x-show="sidebarOpen" x-transition>Dashboard</span>
                 </a>
                 
+                <a href="{{ route('admin.materi.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.materi.*') ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    <span x-show="sidebarOpen" x-transition>Manajemen Materi</span>
+                </a>
+
                 <a href="{{ route('admin.quiz.index') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.quiz.index') ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.quiz.*') ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                     <span x-show="sidebarOpen" x-transition>Manajemen Quiz</span>
                 </a>
                 
                 <a href="{{ route('admin.feedback.index') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.feedback.index') ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.feedback.*') ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
                     <span x-show="sidebarOpen" x-transition>Manajemen Feedback</span>
                 </a>
@@ -97,18 +104,24 @@
                         <a href="{{ route('home') }}"
                            class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold transition-all flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                            View Site
+                            Lihat Situs
                         </a>
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition-all">
-                                Logout
+                                Keluar
                             </button>
                         </form>
                     </div>
                 </div>
             </header>
+
+            <nav class="md:hidden flex gap-2 overflow-x-auto px-4 py-3 bg-white border-b text-sm font-semibold">
+                @foreach([['admin.dashboard','Dashboard','admin.dashboard'],['admin.materi.index','Materi','admin.materi.*'],['admin.quiz.index','Soal','admin.quiz.*'],['admin.feedback.index','Feedback','admin.feedback.*']] as [$r,$l,$pola])
+                    <a href="{{ route($r) }}" class="shrink-0 px-3 py-1.5 rounded-lg {{ request()->routeIs($pola) ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $l }}</a>
+                @endforeach
+            </nav>
 
             {{-- CONTENT --}}
             <div class="max-w-7xl mx-auto px-6 py-8">
@@ -126,6 +139,10 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                         <span class="font-semibold">{{ session('error') }}</span>
                     </div>
+                @endif
+
+                @if($errors->any() && ! request()->routeIs('admin.quiz.create', 'admin.quiz.edit', 'admin.materi.create', 'admin.materi.edit'))
+                    <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-100 text-red-700 text-sm font-semibold">{{ $errors->first() }}</div>
                 @endif
 
                 @yield('content')
