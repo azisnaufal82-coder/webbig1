@@ -4,7 +4,8 @@
 <div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8">
     
     <div class="bg-white border border-gray-100 shadow-sm rounded-2xl p-6 sm:p-8">
-        <h1 class="text-3xl font-extrabold text-gray-900 mb-6 text-center">Hasil Ujian Anda</h1>
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-1 text-center">Hasil Kuis Anda</h1>
+        <p class="text-center text-sm text-gray-500 mb-6">{{ $attempt->submitted_at->translatedFormat('l, d M Y • H:i') }} — predikat <b>{{ $attempt->predikat() }}</b></p>
 
         @if($nilai >= 80)
             <div class="bg-green-50 text-green-700 p-4 rounded-xl mb-6 text-center font-medium border border-green-200">
@@ -40,11 +41,11 @@
         </div>
 
         <div class="mt-8 text-center">
-            <a href="/quiz" class="inline-flex justify-center items-center px-8 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-md">
+            <a href="{{ route('quiz.intro') }}" class="inline-flex justify-center items-center px-8 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-md">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 Ulangi Quiz
             </a>
-            <a href="/materi" class="inline-flex justify-center items-center px-8 py-3 ml-0 sm:ml-4 mt-4 sm:mt-0 rounded-xl bg-white border-2 border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors">
+            <a href="{{ route('materi.index') }}" class="inline-flex justify-center items-center px-8 py-3 ml-0 sm:ml-4 mt-4 sm:mt-0 rounded-xl bg-white border-2 border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors">
                 Baca Materi
             </a>
         </div>

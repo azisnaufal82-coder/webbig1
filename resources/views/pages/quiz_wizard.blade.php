@@ -5,7 +5,7 @@
 
   <div class="mb-6">
     <h1 class="text-2xl font-extrabold text-slate-900">Quiz Geospasial & BIG</h1>
-    <p class="text-slate-600 mt-1">Jawab satu per satu. Gunakan Next untuk lanjut.</p>
+    <p class="text-slate-600 mt-1">Jawab satu per satu. Gunakan tombol Lanjut untuk ke soal berikutnya.</p>
   </div>
 
   {{-- Progress --}}
@@ -22,8 +22,9 @@
     </div>
   </div>
 
-  <form id="quizForm" action="/quiz/submit" method="POST" class="space-y-4">
+  <form id="quizForm" action="{{ route('quiz.submit') }}" method="POST" class="space-y-4">
     @csrf
+    <input type="hidden" name="attempt_id" value="{{ $attempt->id }}">
 
     @foreach($quizzes as $i => $q)
       <div class="question-card hidden" data-index="{{ $i }}">
@@ -62,13 +63,13 @@
             <button type="button"
                     class="px-5 py-3 rounded-2xl border bg-white font-semibold hover:bg-slate-50 transition"
                     onclick="prevQuestion()">
-              ← Back
+              ← Kembali
             </button>
 
             <button type="button"
                     class="px-5 py-3 rounded-2xl bg-blue-700 text-white font-semibold hover:bg-blue-800 transition"
                     onclick="nextQuestion()">
-              Next →
+              Lanjut →
             </button>
           </div>
         </div>
@@ -78,7 +79,8 @@
     {{-- Final submit --}}
     <div id="finalCard" class="hidden">
       <div class="rounded-3xl border bg-white p-7 text-center">
-        <h2 class="text-2xl font-extrabold text-slate-900">Siap submit?</h2>
+        <h2 class="text-2xl font-extrabold text-slate-900">Siap dikirim?</h2>
+        <p id="infoBelum" class="mt-2 text-sm font-semibold text-orange-600 hidden"></p>
         <p class="mt-2 text-slate-600">
           Pastikan semua soal sudah kamu jawab. Klik tombol di bawah untuk melihat hasil.
         </p>
@@ -90,9 +92,9 @@
             Cek soal terakhir
           </button>
 
-          <button type="submit"
+          <button type="submit" id="tombolKirim"
                   class="px-6 py-3 rounded-2xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
-            Submit & Lihat Nilai ✅
+            Kirim & Lihat Nilai ✅
           </button>
         </div>
 
@@ -125,6 +127,10 @@
     if (i >= total) {
       // selesai -> show final
       finalCard.classList.remove('hidden');
+      const belum = cards.filter((_, k) => !isAnswered(k)).length;
+      const info = document.getElementById('infoBelum');
+      info.textContent = belum ? belum + ' soal belum dijawab dan akan dihitung salah.' : '';
+      info.classList.toggle('hidden', !belum);
       curIdxEl.textContent = total;
       updateProgress(total);
       return;
@@ -175,6 +181,11 @@
   function goToLastQuestion() {
     showCard(total - 1);
   }
+
+  document.getElementById('quizForm').addEventListener('submit', () => {
+    const t = document.getElementById('tombolKirim');
+    t.disabled = true; t.textContent = 'Menilai…';
+  });
 
   // init
   totalIdxEl.textContent = total;
