@@ -10,14 +10,15 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@geoedubig.test'],
+        $admin = User::updateOrCreate(
+            ['email' => env('ADMIN_EMAIL', 'admin@geoedubig.test')],
             [
                 'name' => 'Admin',
                 'username' => 'admin',
-                'password' => Hash::make('Admin12345!'),
-                'is_admin' => true,
+                // Ganti lewat .env di server sungguhan (ADMIN_PASSWORD); nilai bawaan hanya untuk lokal/demo.
+                'password' => Hash::make(env('ADMIN_PASSWORD', 'Admin12345!')),
             ]
         );
+        $admin->forceFill(['is_admin' => true])->save();
     }
 }

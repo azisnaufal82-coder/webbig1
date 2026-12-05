@@ -4,15 +4,16 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class MateriSeeder extends Seeder
 {
     public function run()
     {
         // Disable foreign key checks for truncate
-        DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::disableForeignKeyConstraints();
         DB::table('materis')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1');
+        Schema::enableForeignKeyConstraints();
 
         $data = [
             [
@@ -184,6 +185,12 @@ class MateriSeeder extends Seeder
             }
         }
 
-        DB::table('materis')->insert($data);
+        unset($materi); // lepas referensi dari foreach (&$materi) di atas
+
+        foreach (array_values($data) as $i => $baris) {
+            $baris['slug'] = \Illuminate\Support\Str::slug($baris['judul']);
+            $baris['urutan'] = $i + 1;
+            DB::table('materis')->insert($baris);
+        }
     }
 }
