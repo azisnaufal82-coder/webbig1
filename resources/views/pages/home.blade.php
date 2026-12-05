@@ -29,15 +29,15 @@
         </p>
 
         <div class="flex flex-wrap gap-3 pt-1">
-          <a href="/materi"
+          <a href="{{ route('materi.index') }}"
              class="inline-flex items-center justify-center rounded-2xl bg-blue-700 px-5 py-3 text-white font-semibold hover:bg-blue-800 transition">
             Mulai Belajar
           </a>
-          <a href="/peta"
+          <a href="{{ route('peta') }}"
              class="inline-flex items-center justify-center rounded-2xl border bg-white px-5 py-3 font-semibold hover:bg-slate-50 transition">
             Jelajahi Peta
           </a>
-          <a href="/quiz"
+          <a href="{{ route('quiz.intro') }}"
              class="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-3 text-white font-semibold hover:bg-slate-800 transition">
             Ikuti Quiz
           </a>
@@ -46,16 +46,16 @@
         {{-- QUICK STATS --}}
         <div class="grid grid-cols-3 gap-3 pt-4 text-center">
           <div class="rounded-2xl border bg-white p-4">
-            <div class="text-2xl font-extrabold text-blue-700">25</div>
-            <div class="text-sm text-slate-600">Soal Quiz</div>
+            <div class="text-2xl font-extrabold text-blue-700">{{ number_format($statistik['materi']) }}</div>
+            <div class="text-sm text-slate-600">Bab Materi</div>
           </div>
           <div class="rounded-2xl border bg-white p-4">
-            <div class="text-2xl font-extrabold text-blue-700">10+</div>
-            <div class="text-sm text-slate-600">Materi</div>
+            <div class="text-2xl font-extrabold text-blue-700">{{ number_format($statistik['soal']) }}</div>
+            <div class="text-sm text-slate-600">Soal Kuis</div>
           </div>
           <div class="rounded-2xl border bg-white p-4">
-            <div class="text-2xl font-extrabold text-blue-700">∞</div>
-            <div class="text-sm text-slate-600">Manfaat</div>
+            <div class="text-2xl font-extrabold text-blue-700">{{ number_format($statistik['kuis']) }}</div>
+            <div class="text-sm text-slate-600">Kuis Dikerjakan</div>
           </div>
         </div>
       </div>
@@ -81,12 +81,12 @@
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <a href="/materi"
+            <a href="{{ route('materi.index') }}"
                class="rounded-2xl border bg-white p-4 hover:bg-slate-50 transition">
               <div class="font-bold text-blue-700">📚 Materi</div>
               <div class="text-sm text-slate-600 mt-1">Belajar konsep dasar</div>
             </a>
-            <a href="/feedback"
+            <a href="{{ route('feedback.index') }}"
                class="rounded-2xl border bg-white p-4 hover:bg-slate-50 transition">
               <div class="font-bold text-blue-700">💬 Feedback</div>
               <div class="text-sm text-slate-600 mt-1">Beri saran & nilai</div>
@@ -97,14 +97,36 @@
     </div>
   </section>
 
-  {{-- FEATURE SECTION --}}
+  {{-- MATERI PILIHAN (dari database) --}}
+@if($materiTerbaru->isNotEmpty())
+<section class="mt-10">
+  <div class="flex items-end justify-between gap-4 mb-4">
+    <div>
+      <h2 class="text-2xl font-extrabold text-slate-900">Mulai Belajar</h2>
+      <p class="text-slate-600 mt-1">Bab pertama yang paling banyak dibaca pemula.</p>
+    </div>
+    <a href="{{ route('materi.index') }}" class="text-sm font-semibold text-blue-700 hover:underline shrink-0">Semua materi →</a>
+  </div>
+  <div class="grid gap-4 md:grid-cols-3">
+    @foreach($materiTerbaru as $i => $m)
+      <a href="{{ route('materi.detail', $m) }}" class="group rounded-3xl border bg-white p-6 hover:border-blue-300 hover:shadow-sm transition">
+        <div class="text-xs font-bold text-blue-700">Bab {{ $i + 1 }} • {{ $m->kategori }}</div>
+        <div class="mt-2 font-extrabold text-slate-900 group-hover:text-blue-700">{{ $m->judul }}</div>
+        <p class="mt-2 text-sm text-slate-600 line-clamp-2">{{ $m->ringkasan }}</p>
+      </a>
+    @endforeach
+  </div>
+</section>
+@endif
+
+{{-- FEATURE SECTION --}}
   <section class="mt-10">
     <div class="flex items-end justify-between gap-4">
       <div>
         <h2 class="text-2xl font-extrabold text-slate-900">Fitur Utama</h2>
         <p class="text-slate-600 mt-1">Semua dibuat ringkas, jelas, dan interaktif.</p>
       </div>
-      <a href="/materi" class="text-sm font-semibold text-blue-700 hover:underline">
+      <a href="{{ route('materi.index') }}" class="text-sm font-semibold text-blue-700 hover:underline">
         Lihat semua materi →
       </a>
     </div>
@@ -157,7 +179,7 @@
         <p class="mt-4 text-sm text-slate-600 leading-relaxed">
           Mulai dari konsep inti: apa itu informasi geospasial, peta dasar vs tematik, serta cara membaca peta.
         </p>
-        <a href="/materi" class="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Mulai dari materi →</a>
+        <a href="{{ route('materi.index') }}" class="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Mulai dari materi →</a>
       </div>
 
       <div class="rounded-2xl border bg-white p-6">
@@ -171,7 +193,7 @@
         <p class="mt-4 text-sm text-slate-600 leading-relaxed">
           Setelah memahami teori, gunakan peta interaktif untuk menghubungkan konsep dengan lokasi nyata di Indonesia.
         </p>
-        <a href="/peta" class="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Buka peta →</a>
+        <a href="{{ route('peta') }}" class="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Buka peta →</a>
       </div>
 
       <div class="rounded-2xl border bg-white p-6">
@@ -185,7 +207,7 @@
         <p class="mt-4 text-sm text-slate-600 leading-relaxed">
           Uji pemahamanmu lewat 25 soal. Setelah selesai, kamu akan mendapatkan nilai dan review benar/salah.
         </p>
-        <a href="/quiz" class="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Mulai quiz →</a>
+        <a href="{{ route('quiz.intro') }}" class="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline">Mulai quiz →</a>
       </div>
     </div>
   </section>
@@ -201,7 +223,7 @@
             Melalui edukasi, masyarakat dapat memahami pentingnya peta dan data spasial untuk pembangunan.
           </p>
         </div>
-        <a href="/feedback" class="inline-flex rounded-2xl bg-blue-700 text-white px-5 py-3 font-semibold hover:bg-blue-800 transition">
+        <a href="{{ route('feedback.index') }}" class="inline-flex rounded-2xl bg-blue-700 text-white px-5 py-3 font-semibold hover:bg-blue-800 transition">
           Kirim Saran
         </a>
       </div>
@@ -275,7 +297,7 @@
         <h2 class="text-2xl font-extrabold text-slate-900">FAQ</h2>
         <p class="text-slate-600 mt-1">Pertanyaan yang sering muncul.</p>
       </div>
-      <a href="/feedback" class="text-sm font-semibold text-blue-700 hover:underline">
+      <a href="{{ route('feedback.index') }}" class="text-sm font-semibold text-blue-700 hover:underline">
         Punya pertanyaan lain? →
       </a>
     </div>
@@ -323,13 +345,13 @@
             Mulai dari materi → lihat peta → kerjakan quiz 25 soal → dapat nilai dan evaluasi.
           </p>
           <div class="mt-5 flex flex-wrap gap-3">
-            <a href="/materi" class="rounded-2xl bg-white px-5 py-3 font-semibold text-blue-800 hover:bg-white/90 transition">
+            <a href="{{ route('materi.index') }}" class="rounded-2xl bg-white px-5 py-3 font-semibold text-blue-800 hover:bg-white/90 transition">
               Mulai dari Materi
             </a>
-            <a href="/quiz" class="rounded-2xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800 transition">
+            <a href="{{ route('quiz.intro') }}" class="rounded-2xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800 transition">
               Kerjakan Quiz
             </a>
-            <a href="/feedback" class="rounded-2xl border border-white/40 px-5 py-3 font-semibold hover:bg-white/10 transition">
+            <a href="{{ route('feedback.index') }}" class="rounded-2xl border border-white/40 px-5 py-3 font-semibold hover:bg-white/10 transition">
               Kirim Feedback
             </a>
           </div>

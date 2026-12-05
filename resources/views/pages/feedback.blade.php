@@ -22,23 +22,25 @@
         </div>
         @endif
 
-        <form method="POST" class="space-y-8">
+        <form method="POST" action="{{ route('feedback.store') }}" class="space-y-8">
             @csrf
 
             <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Lengkap</label>
-                    <input type="text" name="nama" 
-                           value="{{ auth()->check() ? auth()->user()->name : old('nama') }}" 
-                           class="w-full border border-gray-200 rounded-xl p-3.5 bg-gray-50 text-gray-500 cursor-not-allowed focus:outline-none" 
-                           readonly>
+                    <input type="text" name="nama" required maxlength="100"
+                           value="{{ auth()->check() ? auth()->user()->name : old('nama') }}"
+                           class="w-full border rounded-xl p-3.5 focus:outline-none {{ auth()->check() ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' : 'border-gray-300 focus:ring-2 focus:ring-blue-600' }} @error('nama') border-red-500 @enderror"
+                           @auth readonly @endauth>
+                    @error('nama') <p class="text-red-500 text-sm mt-1.5">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Alamat Email</label>
-                    <input type="email" name="email" 
-                           value="{{ auth()->check() ? auth()->user()->email : old('email') }}" 
-                           class="w-full border border-gray-200 rounded-xl p-3.5 bg-gray-50 text-gray-500 cursor-not-allowed focus:outline-none" 
-                           readonly>
+                    <input type="email" name="email" maxlength="150"
+                           value="{{ auth()->check() ? auth()->user()->email : old('email') }}"
+                           class="w-full border rounded-xl p-3.5 focus:outline-none {{ auth()->check() ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' : 'border-gray-300 focus:ring-2 focus:ring-blue-600' }} @error('email') border-red-500 @enderror"
+                           @auth readonly @endauth placeholder="opsional, agar bisa kami balas">
+                    @error('email') <p class="text-red-500 text-sm mt-1.5">{{ $message }}</p> @enderror
                 </div>
             </div>
 
